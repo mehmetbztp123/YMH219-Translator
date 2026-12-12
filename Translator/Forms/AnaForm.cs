@@ -43,11 +43,13 @@ namespace Translator.Forms
                 return;
             }
 
+            string metin = txtKaynak.Text.Trim();
+
             MesgulModu(true);
             try
             {
                 // await sayesinde istek sürerken arayüz donmaz.
-                string ceviri = await ceviriServisi.CevirAsync(txtKaynak.Text, kaynak.Kod, hedef.Kod);
+                string ceviri = await ceviriServisi.CevirAsync(metin, kaynak.Kod, hedef.Kod);
                 txtHedef.Text = ceviri;
 
                 gecmisServisi.Ekle(new CeviriKaydi
@@ -55,7 +57,7 @@ namespace Translator.Forms
                     Tarih = DateTime.Now,
                     KaynakDil = kaynak.Kod,
                     HedefDil = hedef.Kod,
-                    KaynakMetin = txtKaynak.Text.Trim(),
+                    KaynakMetin = metin,
                     CevrilmisMetin = ceviri
                 });
                 GecmisiYenile();
