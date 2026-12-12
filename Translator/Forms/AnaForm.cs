@@ -8,6 +8,7 @@ namespace Translator.Forms
     {
         // Form, çevirinin nasıl yapıldığını bilmez; sadece servise sorar.
         private readonly ICeviriServisi ceviriServisi;
+        private readonly GecmisServisi gecmisServisi = new();
 
         public AnaForm() : this(new CeviriServisi()) { }
 
@@ -40,6 +41,17 @@ namespace Translator.Forms
                 // await sayesinde istek sürerken arayüz donmaz.
                 string ceviri = await ceviriServisi.CevirAsync(txtKaynak.Text, kaynak.Kod, hedef.Kod);
                 txtHedef.Text = ceviri;
+
+                gecmisServisi.Ekle(new CeviriKaydi
+                {
+                    Tarih = DateTime.Now,
+                    KaynakDil = kaynak.Kod,
+                    HedefDil = hedef.Kod,
+                    KaynakMetin = txtKaynak.Text.Trim(),
+                    CevrilmisMetin = ceviri
+                });
+                GecmisiYenile();
+
                 DurumGoster($"Çeviri tamamlandı ({kaynak.Ad} → {hedef.Ad}).");
             }
             catch (CeviriHatasi ex)
@@ -94,6 +106,93 @@ namespace Translator.Forms
             lblBayt.Text = $"{bayt} / {CeviriServisi.MaksimumBayt} bayt";
             lblBayt.ForeColor = bayt > CeviriServisi.MaksimumBayt ? Color.Firebrick : SystemColors.GrayText;
         }
+
+        // ---------------- Geçmiş işlemleri ----------------
+
+        private async void AnaForm_Load(object? sender, EventArgs e)
+        {
+            await gecmisServisi.YukleAsync();
+            GecmisiYenile();
+        }
+
+        private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            // Form kapanırken beklemek gerektiği için burada senkron kayıt yapılır.
+            try
+            {
+                gecmisServisi.Sakla();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                // Geçmiş kaydedilemese bile uygulama sorunsuz kapanmalı.
+            }
+        }
+
+        private void GecmisiYenile()
+        {
+            lstGecmis.BeginUpdate();
+            lstGecmis.Items.Clear();
+            lstGecmis.Items.AddRange(gecmisServisi.Kayitlar.Cast<object>().ToArray());
+            lstGecmis.EndUpdate();
+            btnGecmisKaydet.Enabled = btnGecmisTemizle.Enabled = lstGecmis.Items.Count > 0;
+        }
+
+        private void lstGecmis_DoubleClick(object? sender, EventArgs e)
+        {
+            if (lstGecmis.SelectedItem is not CeviriKaydi kayit) return;
+
+            DilSec(cmbKaynakDil, kayit.KaynakDil);
+            DilSec(cmbHedefDil, kayit.HedefDil);
+            txtKaynak.Text = kayit.KaynakMetin;
+            txtHedef.Text = kayit.CevrilmisMetin;
+            DurumGoster("Geçmişteki çeviri açıldı.");
+        }
+
+        private static void DilSec(ComboBox kutu, string kod)
+        {
+            for (int i = 0; i < kutu.Items.Count; i++)
+                if (kutu.Items[i] is Dil d && d.Kod == kod)
+                {
+                    kutu.SelectedIndex = i;
+                    return;
+                }
+        }
+
+        private async void btnGecmisKaydet_Click(object? sender, EventArgs e)
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Title = "Çeviri geçmişini kaydet",
+                Filter = "Metin dosyası (*.txt)|*.txt|JSON dosyası (*.json)|*.json",
+                FileName = $"ceviri_gecmisi_{DateTime.Now:yyyyMMdd_HHmm}"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                await gecmisServisi.DisaAktarAsync(dialog.FileName);
+                DurumGoster("Geçmiş kaydedildi: " + dialog.FileName);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                DurumGoster("Dosya kaydedilemedi.", hata: true);
+                MessageBox.Show("Dosya kaydedilemedi:\n" + ex.Message, "Hata",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnGecmisTemizle_Click(object? sender, EventArgs e)
+        {
+            var onay = MessageBox.Show("Tüm çeviri geçmişi silinsin mi?", "Onay",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (onay != DialogResult.Yes) return;
+
+            gecmisServisi.Temizle();
+            GecmisiYenile();
+            DurumGoster("Geçmiş temizlendi.");
+        }
+
+        // ---------------- Yardımcı metotlar ----------------
 
         /// <summary>İstek sürerken butonları kilitler ve yükleniyor çubuğunu gösterir.</summary>
         private void MesgulModu(bool mesgul)
