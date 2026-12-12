@@ -6,9 +6,10 @@ namespace Translator.Forms
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                components?.Dispose();
+                sesliOkuma.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -28,6 +29,7 @@ namespace Translator.Forms
             btnCevir = new Button();
             btnTemizle = new Button();
             btnKopyala = new Button();
+            btnSesliOku = new Button();
             prgYukleniyor = new ProgressBar();
             stsDurum = new StatusStrip();
             lblDurum = new ToolStripStatusLabel();
@@ -147,6 +149,16 @@ namespace Translator.Forms
             btnKopyala.UseVisualStyleBackColor = true;
             btnKopyala.Click += btnKopyala_Click;
             //
+            // btnSesliOku
+            //
+            btnSesliOku.Location = new Point(596, 292);
+            btnSesliOku.Name = "btnSesliOku";
+            btnSesliOku.Size = new Size(130, 40);
+            btnSesliOku.TabIndex = 7;
+            btnSesliOku.Text = "🔊 Sesli oku";
+            btnSesliOku.UseVisualStyleBackColor = true;
+            btnSesliOku.Click += btnSesliOku_Click;
+            //
             // prgYukleniyor
             //
             prgYukleniyor.Location = new Point(270, 302);
@@ -237,6 +249,7 @@ namespace Translator.Forms
             Controls.Add(btnCevir);
             Controls.Add(btnTemizle);
             Controls.Add(btnKopyala);
+            Controls.Add(btnSesliOku);
             Controls.Add(prgYukleniyor);
             Controls.Add(grpGecmis);
             Controls.Add(stsDurum);
@@ -268,6 +281,7 @@ namespace Translator.Forms
         private Button btnCevir;
         private Button btnTemizle;
         private Button btnKopyala;
+        private Button btnSesliOku;
         private ProgressBar prgYukleniyor;
         private StatusStrip stsDurum;
         private ToolStripStatusLabel lblDurum;

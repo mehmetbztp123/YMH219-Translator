@@ -9,6 +9,7 @@ namespace Translator.Forms
         // Form, çevirinin nasıl yapıldığını bilmez; sadece servise sorar.
         private readonly ICeviriServisi ceviriServisi;
         private readonly GecmisServisi gecmisServisi = new();
+        private readonly SesliOkumaServisi sesliOkuma = new();
 
         public AnaForm() : this(new CeviriServisi()) { }
 
@@ -17,6 +18,13 @@ namespace Translator.Forms
             InitializeComponent();
             this.ceviriServisi = ceviriServisi;
             DilleriYukle();
+
+            // Okuma bittiğinde buton metnini geri al (olay farklı bir iş parçacığından gelebilir).
+            sesliOkuma.OkumaBitti += (s, e) =>
+            {
+                if (IsHandleCreated && !IsDisposed)
+                    BeginInvoke(() => btnSesliOku.Text = "🔊 Sesli oku");
+            };
         }
 
         private void DilleriYukle()
@@ -105,6 +113,35 @@ namespace Translator.Forms
             int bayt = Encoding.UTF8.GetByteCount(txtKaynak.Text);
             lblBayt.Text = $"{bayt} / {CeviriServisi.MaksimumBayt} bayt";
             lblBayt.ForeColor = bayt > CeviriServisi.MaksimumBayt ? Color.Firebrick : SystemColors.GrayText;
+        }
+
+        private void btnSesliOku_Click(object? sender, EventArgs e)
+        {
+            if (sesliOkuma.OkuyorMu)
+            {
+                sesliOkuma.Durdur();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtHedef.Text))
+            {
+                DurumGoster("Okunacak bir çeviri yok.", hata: true);
+                return;
+            }
+
+            try
+            {
+                string dil = (cmbHedefDil.SelectedItem as Dil)?.Kod ?? "en";
+                bool sesVar = sesliOkuma.Oku(txtHedef.Text, dil);
+                btnSesliOku.Text = "■ Durdur";
+                DurumGoster(sesVar
+                    ? "Çeviri sesli okunuyor…"
+                    : "Bu dil için Windows'ta yüklü ses yok; varsayılan sesle okunuyor.");
+            }
+            catch (Exception ex)
+            {
+                DurumGoster("Sesli okuma başlatılamadı: " + ex.Message, hata: true);
+            }
         }
 
         // ---------------- Geçmiş işlemleri ----------------
