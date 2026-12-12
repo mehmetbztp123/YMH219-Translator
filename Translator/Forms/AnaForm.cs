@@ -44,6 +44,7 @@ namespace Translator.Forms
             }
 
             string metin = txtKaynak.Text.Trim();
+            string? hataMesaji = null;
 
             MesgulModu(true);
             try
@@ -61,23 +62,29 @@ namespace Translator.Forms
                     CevrilmisMetin = ceviri
                 });
                 GecmisiYenile();
-
-                DurumGoster($"Çeviri tamamlandı ({kaynak.Ad} → {hedef.Ad}).");
             }
             catch (CeviriHatasi ex)
             {
-                DurumGoster(ex.Message, hata: true);
-                MessageBox.Show(ex.Message, "Çeviri yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                hataMesaji = ex.Message;
             }
             catch (Exception ex)
             {
-                DurumGoster("Beklenmeyen hata: " + ex.Message, hata: true);
-                MessageBox.Show("Beklenmeyen bir hata oluştu:\n" + ex.Message, "Hata",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                hataMesaji = "Beklenmeyen bir hata oluştu: " + ex.Message;
             }
             finally
             {
                 MesgulModu(false);
+            }
+
+            // Mesaj kutusu, yükleniyor göstergesi kapandıktan sonra gösterilir.
+            if (hataMesaji == null)
+            {
+                DurumGoster($"Çeviri tamamlandı ({kaynak.Ad} → {hedef.Ad}).");
+            }
+            else
+            {
+                DurumGoster(hataMesaji, hata: true);
+                MessageBox.Show(hataMesaji, "Çeviri yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

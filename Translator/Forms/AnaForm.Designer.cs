@@ -153,7 +153,7 @@ namespace Translator.Forms
             //
             btnSesliOku.Location = new Point(596, 292);
             btnSesliOku.Name = "btnSesliOku";
-            btnSesliOku.Size = new Size(130, 40);
+            btnSesliOku.Size = new Size(140, 40);
             btnSesliOku.TabIndex = 7;
             btnSesliOku.Text = "🔊 Sesli oku";
             btnSesliOku.UseVisualStyleBackColor = true;
@@ -207,7 +207,7 @@ namespace Translator.Forms
             //
             btnGecmisKaydet.Location = new Point(10, 182);
             btnGecmisKaydet.Name = "btnGecmisKaydet";
-            btnGecmisKaydet.Size = new Size(170, 36);
+            btnGecmisKaydet.Size = new Size(210, 36);
             btnGecmisKaydet.TabIndex = 10;
             btnGecmisKaydet.Text = "Geçmişi dosyaya kaydet";
             btnGecmisKaydet.UseVisualStyleBackColor = true;
@@ -215,7 +215,7 @@ namespace Translator.Forms
             //
             // btnGecmisTemizle
             //
-            btnGecmisTemizle.Location = new Point(188, 182);
+            btnGecmisTemizle.Location = new Point(228, 182);
             btnGecmisTemizle.Name = "btnGecmisTemizle";
             btnGecmisTemizle.Size = new Size(140, 36);
             btnGecmisTemizle.TabIndex = 11;
@@ -227,7 +227,7 @@ namespace Translator.Forms
             //
             lblGecmisIpucu.AutoSize = true;
             lblGecmisIpucu.ForeColor = SystemColors.GrayText;
-            lblGecmisIpucu.Location = new Point(340, 190);
+            lblGecmisIpucu.Location = new Point(380, 190);
             lblGecmisIpucu.Name = "lblGecmisIpucu";
             lblGecmisIpucu.Size = new Size(300, 20);
             lblGecmisIpucu.Text = "İpucu: Bir kayda çift tıklayarak tekrar açabilirsiniz.";
